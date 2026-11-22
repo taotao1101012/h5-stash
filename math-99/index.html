@@ -1,0 +1,1881 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#FFF8EE">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="format-detection" content="telephone=no">
+<title>九九乘法大冒险</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{
+  --bg:#FFF8EE; --bg2:#FFEAD6;
+  --ink:#2C2A3D; --muted:#8D8699; --line:#F1E4D3; --card:#FFFFFF;
+  --ok:#25B36B; --ok-soft:#E1F8EC;
+  --bad:#FF6B6B; --bad-soft:#FFECEC;
+  --gold:#FFB300; --gold-soft:#FFF4D6;
+  --c1:#EF4444; --c2:#F97316; --c3:#EAB308; --c4:#22C55E; --c5:#06B6D4;
+  --c6:#3B82F6; --c7:#8B5CF6; --c8:#EC4899; --c9:#14B8A6;
+  --r:22px;
+  --sh:0 2px 0 rgba(120,80,20,.05), 0 12px 28px -10px rgba(110,70,20,.22);
+  --pad:max(16px, env(safe-area-inset-left));
+  --tp:max(10px, env(safe-area-inset-top));
+  --bt:max(12px, env(safe-area-inset-bottom));
+}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+body{
+  font-family:"Yuanti SC","Yuanti TC","PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,-apple-system,sans-serif;
+  color:var(--ink);
+  background:linear-gradient(170deg,var(--bg) 0%,#FFF3E4 45%,var(--bg2) 100%);
+  -webkit-font-smoothing:antialiased;
+  user-select:none;
+  font-variant-numeric:tabular-nums;
+  touch-action:manipulation;
+}
+#app{position:fixed;inset:0;display:flex;flex-direction:column;overflow:hidden}
+
+/* ---------- 背景漂浮数字 ---------- */
+#bgdeco{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+#bgdeco span{
+  position:absolute;font-weight:900;font-size:clamp(50px,13vw,110px);
+  color:#000;opacity:.019;line-height:1;
+  animation:floaty 9s ease-in-out infinite;
+}
+@keyframes floaty{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-16px) rotate(5deg)}}
+
+/* ---------- 顶栏 ---------- */
+.topbar{
+  position:relative;z-index:10;flex:none;display:flex;align-items:center;gap:10px;
+  padding:calc(var(--tp) + 6px) var(--pad) 6px;min-height:52px;
+}
+.tb-btn{
+  width:40px;height:40px;flex:none;border-radius:13px;border:none;cursor:pointer;
+  background:#fff;box-shadow:0 2px 0 rgba(120,80,20,.07),0 6px 16px -8px rgba(110,70,20,.3);
+  font-size:17px;line-height:1;display:grid;place-items:center;color:var(--ink);
+  transition:transform .14s cubic-bezier(.34,1.56,.64,1), box-shadow .14s;
+}
+.tb-btn:active{transform:scale(.9)}
+.tb-btn.hidden{visibility:hidden}
+.tb-title{font-weight:800;font-size:15px;letter-spacing:.4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tb-right{margin-left:auto;display:flex;gap:7px}
+.pill{
+  height:31px;padding:0 12px;border-radius:999px;border:none;cursor:pointer;
+  background:#fff;box-shadow:0 2px 0 rgba(120,80,20,.07),0 6px 16px -9px rgba(110,70,20,.35);
+  font-family:inherit;font-size:11.5px;font-weight:900;letter-spacing:.6px;color:#5D5770;
+  transition:opacity .18s, transform .14s;
+}
+.pill:active{transform:scale(.93)}
+.pill.off{opacity:.34;text-decoration:line-through;text-decoration-thickness:0;text-decoration-color:currentColor}
+
+/* ---------- 屏幕容器 ---------- */
+main{flex:1;position:relative;z-index:5;min-height:0}
+.screen{
+  position:absolute;inset:0;display:none;flex-direction:column;
+  padding:0 var(--pad) var(--bt);
+  overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;
+}
+.screen.active{display:flex;animation:fadeUp .34s cubic-bezier(.22,.9,.3,1) backwards}
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+
+/* ---------- 首页 ---------- */
+#home{justify-content:center;gap:clamp(16px,3.4vh,30px);padding-bottom:calc(var(--bt) + 16px)}
+.hero{text-align:center;flex:none}
+.hero h1{
+  font-size:clamp(30px,8.4vw,52px);font-weight:900;line-height:1.16;letter-spacing:1px;
+  text-shadow:0 3px 0 #fff, 0 12px 26px rgba(200,130,40,.22);
+}
+.hero h1 .grad{
+  background:linear-gradient(100deg,#FF8A3D,#FF4E8A 40%,#8B5CF6 78%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+.hero p{margin-top:12px;font-size:clamp(13px,3.5vw,16px);color:var(--muted);font-weight:600;letter-spacing:.6px}
+.hero .badge{
+  display:inline-flex;align-items:center;gap:6px;margin-top:14px;padding:7px 15px;border-radius:999px;
+  background:#fff;box-shadow:var(--sh);font-size:13px;font-weight:800;color:#B45309;
+}
+
+.modes{display:flex;flex-direction:column;gap:13px;width:min(430px,100%);margin:0 auto;flex:none}
+.mode{
+  position:relative;display:flex;align-items:center;gap:14px;width:100%;text-align:left;
+  padding:17px 18px;border:none;border-radius:var(--r);background:var(--card);
+  box-shadow:var(--sh);cursor:pointer;overflow:hidden;
+  transition:transform .16s cubic-bezier(.34,1.56,.64,1), box-shadow .16s;
+}
+.mode::before{
+  content:"";position:absolute;left:0;top:0;bottom:0;width:6px;background:var(--mc,#FFB300);
+}
+.mode:active{transform:scale(.972);box-shadow:0 2px 0 rgba(120,80,20,.07),0 5px 14px -8px rgba(110,70,20,.3)}
+@media(hover:hover){.mode:hover{transform:translateY(-2px);box-shadow:0 2px 0 rgba(120,80,20,.05),0 18px 34px -12px rgba(110,70,20,.32)}}
+.mode .ico{
+  width:52px;height:52px;flex:none;border-radius:16px;display:grid;place-items:center;
+  font-size:26px;background:var(--msoft,#FFF4D6);
+}
+.mode .body{min-width:0;flex:1}
+.mode .t{display:block;font-size:17px;font-weight:900;letter-spacing:.4px;white-space:nowrap}
+.mode .d{display:block;font-size:12.5px;color:var(--muted);font-weight:600;margin-top:3px}
+.mode .tail{
+  flex:none;font-size:12px;font-weight:900;color:var(--mc);background:var(--msoft);
+  padding:6px 11px;border-radius:999px;white-space:nowrap;
+}
+.mode.on{--mc:#25B36B;--msoft:#E1F8EC}
+.mode.on .tail{color:#fff;background:#25B36B}
+
+/* ---------- 关卡选择 ---------- */
+#levels{gap:14px}
+.sec-head{flex:none;padding-top:6px}
+.sec-head h2{font-size:20px;font-weight:900;letter-spacing:.5px}
+.sec-head p{font-size:13px;color:var(--muted);font-weight:600;margin-top:5px}
+.lgrid{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:11px;
+  width:min(430px,100%);margin:0 auto;
+}
+.lv{
+  position:relative;aspect-ratio:1/1.06;border:none;border-radius:20px;background:#fff;
+  box-shadow:var(--sh);cursor:pointer;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:2px;
+  transition:transform .15s cubic-bezier(.34,1.56,.64,1);
+  overflow:hidden;
+}
+.lv:active{transform:scale(.94)}
+.lv .n{font-size:clamp(26px,8vw,34px);font-weight:900;line-height:1;color:var(--lc)}
+.lv .x{font-size:11px;font-weight:800;color:var(--muted);letter-spacing:.5px;white-space:nowrap}
+.lv .stars{position:absolute;bottom:7px;font-size:10px;letter-spacing:1px}
+.lv .stars i{font-style:normal;opacity:.16}
+.lv .stars i.f{opacity:1;filter:drop-shadow(0 2px 3px rgba(255,179,0,.5))}
+.lv.done{background:linear-gradient(180deg,#fff,#FFFBF0)}
+.lv.done::after{
+  content:"";position:absolute;inset:0;border-radius:20px;
+  border:2.5px solid var(--lc);opacity:.35;
+}
+.lv .num-bg{
+  position:absolute;right:-8px;bottom:-16px;font-size:64px;font-weight:900;
+  color:var(--lc);opacity:.06;line-height:1;
+}
+
+/* ---------- 答题界面 ---------- */
+#play{padding-left:max(12px,var(--pad));padding-right:max(12px,var(--pad));overflow:hidden}
+.pbar-wrap{flex:none;height:9px;border-radius:999px;background:#F3E8D8;overflow:hidden;margin:2px 0 10px}
+.pbar{height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,#FFB300,#FF7A45);transition:width .45s cubic-bezier(.3,1,.4,1)}
+.play-head{flex:none;display:flex;align-items:center;gap:10px;margin-bottom:10px;min-height:34px}
+.chip{
+  display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:999px;
+  background:#fff;box-shadow:0 2px 8px -3px rgba(110,70,20,.28);
+  font-size:13px;font-weight:900;letter-spacing:.3px;
+}
+.chip.combo{color:#FF4E8A;background:#FFF0F6}
+.chip.timer{color:#B45309;background:#FFF4D6}
+.chip.timer.warn{color:#fff;background:var(--bad);animation:pulse .6s infinite}
+.chip.score{color:#4F5EEB;background:#EEF0FF;margin-left:auto}
+
+.qzone{
+  flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;
+  justify-content:center;gap:clamp(6px,1.5vh,14px);
+}
+.qcard{
+  flex:none;display:flex;align-items:center;justify-content:center;
+  gap:clamp(6px,2vw,14px);padding:clamp(8px,2vh,16px) clamp(14px,4vw,28px);
+  border-radius:26px;background:rgba(255,255,255,.78);
+  box-shadow:0 2px 0 rgba(120,80,20,.04),0 14px 34px -14px rgba(110,70,20,.28);
+  animation:qIn .42s cubic-bezier(.2,1.1,.35,1) backwards;
+}
+@keyframes qIn{from{opacity:0;transform:translateY(18px) scale(.94)}to{opacity:1;transform:none}}
+.qcard .num{
+  font-size:clamp(42px,13vw,80px);font-weight:900;line-height:1;letter-spacing:-1px;
+  color:var(--c);
+}
+.qcard .op{font-size:clamp(26px,7vw,44px);font-weight:900;color:#C8B9A6;line-height:1}
+.qcard .qm{
+  font-size:clamp(38px,11vw,68px);font-weight:900;line-height:1;color:#D8C9B4;
+  transition:color .3s, transform .3s;
+}
+.qcard.solved .qm{color:var(--ok);transform:scale(1.06)}
+
+/* 点阵 */
+.dots-box{
+  flex:none;position:relative;width:100%;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:6px;
+  min-height:clamp(120px,30vh,300px);
+}
+.dots{
+  display:grid;gap:clamp(5px,1.5vw,9px) clamp(2px,.7vw,4px);
+  grid-template-columns:repeat(var(--cols),minmax(0,1fr));
+  width:min(100%,calc(var(--cols) * 34px + (var(--cols) - 1) * 5px));
+  max-width:min(340px,76vw);
+  margin:0 auto;
+}
+.dots i{
+  display:block;width:100%;aspect-ratio:1;border-radius:50%;
+  background:var(--dot,#8B5CF6);
+  box-shadow:inset 0 -1.5px 0 rgba(0,0,0,.14);
+  opacity:1;
+  animation:dotIn .4s cubic-bezier(.2,1.3,.4,1) backwards;
+  animation-delay:calc(var(--i) * 5ms);
+  transition:background .25s;
+}
+@keyframes dotIn{from{opacity:0;transform:scale(.1)}to{opacity:1;transform:scale(1)}}
+.dots i.lit{background:var(--ok);transform:scale(1.16);box-shadow:0 0 0 3px rgba(37,179,107,.2)}
+.count-tip{
+  height:18px;font-size:13px;font-weight:900;color:var(--ok);letter-spacing:.5px;
+  opacity:0;transition:opacity .2s;
+}
+.count-tip.on{opacity:1}
+
+/* 选项 */
+.opts{
+  flex:none;display:grid;grid-template-columns:1fr 1fr;gap:clamp(8px,2vw,13px);
+  width:min(430px,100%);margin:0 auto;
+  padding-bottom:calc(var(--bt) + 2px);
+}
+.opt{
+  position:relative;min-height:clamp(56px,10vh,74px);border:none;border-radius:19px;
+  background:#fff;box-shadow:0 3px 0 #EADCC8, 0 10px 22px -12px rgba(110,70,20,.4);
+  font-family:inherit;font-size:clamp(24px,7.5vw,34px);font-weight:900;color:#4A4560;
+  cursor:pointer;transition:transform .12s, box-shadow .12s, background .2s, color .2s;
+  letter-spacing:.5px;
+}
+.opt:active{transform:translateY(3px);box-shadow:0 0 0 #EADCC8, 0 4px 10px -8px rgba(110,70,20,.4)}
+.opt.good{
+  background:var(--ok);color:#fff;box-shadow:0 3px 0 #178A4E, 0 12px 26px -10px rgba(37,179,107,.55);
+  animation:pop .42s cubic-bezier(.34,1.56,.64,1);
+}
+.opt.bad{
+  background:#FFDFDF;color:var(--bad);box-shadow:0 3px 0 #F5C9C9;
+  animation:shake .4s;
+}
+.opt.hint{
+  background:var(--ok-soft);color:var(--ok);
+  box-shadow:0 3px 0 #B6E8CD, 0 0 0 3px rgba(37,179,107,.28);
+  animation:breathe 1.15s ease-in-out infinite;
+}
+.opt:disabled{cursor:default}
+.opt.dim{opacity:.34}
+
+@keyframes pop{0%{transform:scale(1)}45%{transform:scale(1.13)}100%{transform:scale(1)}}
+@keyframes shake{0%,100%{transform:translateX(0)}22%{transform:translateX(-7px)}44%{transform:translateX(7px)}66%{transform:translateX(-4px)}88%{transform:translateX(4px)}}
+@keyframes breathe{0%,100%{transform:scale(1);box-shadow:0 3px 0 #B6E8CD,0 0 0 3px rgba(37,179,107,.22)}50%{transform:scale(1.035);box-shadow:0 3px 0 #B6E8CD,0 0 0 8px rgba(37,179,107,.1)}}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.09)}}
+
+/* 口诀提示行（不遮挡任何可点区域） */
+.hintbar{
+  flex:none;height:34px;display:flex;align-items:center;justify-content:center;
+  pointer-events:none;padding:0 4px;
+}
+.hintbar .in{
+  padding:7px 16px;border-radius:999px;background:rgba(44,42,61,.9);color:#fff;
+  font-size:13.5px;font-weight:800;letter-spacing:.6px;opacity:0;transform:translateY(8px);
+  transition:.26s cubic-bezier(.3,1.3,.5,1);backdrop-filter:blur(4px);
+  white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis;
+}
+.hintbar .in.on{opacity:1;transform:none}
+
+/* ---------- 口诀地图 ---------- */
+#table{gap:12px}
+.tmap{width:min(460px,100%);margin:0 auto;display:flex;flex-direction:column;gap:5px;padding-bottom:8px}
+.trow{display:flex;gap:5px;justify-content:center}
+.tcell{
+  flex:1 1 0;max-width:46px;aspect-ratio:1/1;border:none;border-radius:9px;
+  background:#fff;box-shadow:0 1.5px 0 #EFE2CF;cursor:pointer;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  font-family:inherit;font-size:clamp(9px,2.5vw,11px);font-weight:900;line-height:1.15;
+  color:#B9AFA0;transition:transform .12s, background .2s;
+}
+.tcell:active{transform:scale(.9)}
+.tcell[data-p="1"]{background:#FFF6E0;color:#C99A2E;box-shadow:0 1.5px 0 #F0E2C0}
+.tcell[data-p="2"]{background:#FFF0DC;color:#B4770F;box-shadow:0 1.5px 0 #EBD5B5}
+.tcell[data-p="3"]{background:var(--ok);color:#fff;box-shadow:0 1.5px 0 #178A4E}
+.tcell .a{font-size:clamp(8px,2vw,9.5px);opacity:.65;font-weight:700}
+.tlegend{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;font-size:11px;font-weight:800;color:var(--muted);padding:2px 0 10px}
+.tlegend span{display:inline-flex;align-items:center;gap:5px}
+.tlegend b{width:10px;height:10px;border-radius:3px;display:inline-block}
+
+/* 详情 sheet */
+.sheet-mask{
+  position:fixed;inset:0;background:rgba(40,30,20,.42);backdrop-filter:blur(3px);
+  z-index:80;opacity:0;pointer-events:none;transition:opacity .26s;
+}
+.sheet-mask.on{opacity:1;pointer-events:auto}
+.sheet{
+  position:fixed;left:0;right:0;bottom:0;z-index:81;visibility:hidden;
+  background:linear-gradient(180deg,#FFFDF9,#FFF6E9);
+  border-radius:28px 28px 0 0;padding:10px var(--pad) calc(var(--bt) + 22px);
+  transform:translateY(102%);
+  transition:transform .34s cubic-bezier(.22,1,.3,1), visibility 0s .34s;
+  box-shadow:0 -10px 50px -16px rgba(80,50,10,.4);
+}
+.sheet.on{transform:none;visibility:visible;transition:transform .34s cubic-bezier(.22,1,.3,1), visibility 0s 0s}
+.sheet .grab{width:38px;height:4px;border-radius:99px;background:#E2D3BE;margin:0 auto 16px}
+.sheet .rhy{
+  text-align:center;font-size:clamp(24px,7.5vw,34px);font-weight:900;letter-spacing:3px;
+  color:var(--sc,#8B5CF6);margin-bottom:4px;
+}
+.sheet .calc{text-align:center;font-size:14px;font-weight:800;color:var(--muted);letter-spacing:1px;margin-bottom:14px}
+.sheet .dots{--dot:var(--sc)}
+.sheet .dots i{animation-duration:.34s}
+.sheet .acts{display:flex;gap:10px;margin-top:18px}
+.sbtn{
+  flex:1;height:50px;border:none;border-radius:16px;font-family:inherit;
+  font-size:15px;font-weight:900;cursor:pointer;letter-spacing:.5px;
+  box-shadow:0 3px 0 #EADCC8;background:#fff;color:#4A4560;transition:transform .12s;
+}
+.sbtn:active{transform:translateY(2px);box-shadow:none}
+.sbtn.pri{background:var(--ink);color:#fff;box-shadow:0 3px 0 #16141F}
+
+/* ---------- 结算 ---------- */
+#result{justify-content:center;align-items:center;gap:18px;text-align:center}
+.rs-emoji{font-size:clamp(52px,16vw,84px);line-height:1;animation:popIn .6s cubic-bezier(.34,1.56,.64,1) backwards}
+@keyframes popIn{0%{transform:scale(0) rotate(-30deg);opacity:0}70%{transform:scale(1.16) rotate(6deg)}100%{transform:scale(1) rotate(0);opacity:1}}
+.rs-title{font-size:clamp(23px,6.6vw,32px);font-weight:900;letter-spacing:1px}
+.rs-sub{font-size:14px;color:var(--muted);font-weight:700;margin-top:-8px}
+.rs-stars{display:flex;gap:8px;font-size:clamp(30px,9vw,42px)}
+.rs-stars i{font-style:normal;opacity:.16;color:#B9AFA0;transform:scale(.8);transition:.3s}
+.rs-stars i.f{opacity:1;color:var(--gold);transform:none;filter:drop-shadow(0 4px 8px rgba(255,179,0,.45))}
+.rs-grid{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:min(400px,100%);
+}
+.rs-cell{background:#fff;border-radius:16px;padding:13px 6px;box-shadow:var(--sh)}
+.rs-cell b{display:block;font-size:clamp(20px,6vw,26px);font-weight:900;color:#4A4560;line-height:1.1}
+.rs-cell span{display:block;font-size:11px;color:var(--muted);font-weight:800;margin-top:4px;letter-spacing:.5px}
+.rs-acts{display:flex;flex-direction:column;gap:10px;width:min(400px,100%);margin-top:4px}
+.big-btn{
+  height:56px;border:none;border-radius:18px;font-family:inherit;font-size:17px;font-weight:900;
+  cursor:pointer;letter-spacing:1px;transition:transform .13s;
+  background:var(--ink);color:#fff;box-shadow:0 4px 0 #16141F;
+}
+.big-btn:active{transform:translateY(3px);box-shadow:none}
+.big-btn.ghost{background:#fff;color:#4A4560;box-shadow:0 4px 0 #EADCC8}
+.big-btn.hidden{display:none}
+
+/* ---------- 语音快答 ---------- */
+#voice{padding-left:max(12px,var(--pad));padding-right:max(12px,var(--pad));overflow:hidden}
+.vzone{
+  flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;
+  justify-content:center;gap:clamp(14px,3vh,30px);padding:4px 0;
+}
+.mic{
+  position:relative;flex:none;
+  width:clamp(104px,29vw,138px);height:clamp(104px,29vw,138px);
+  border:none;border-radius:50%;cursor:pointer;color:#fff;
+  background:linear-gradient(160deg,#A78BFA,#7C3AED);
+  box-shadow:0 8px 0 #6D28D9, 0 20px 40px -14px rgba(124,58,237,.7);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+  transition:transform .14s, box-shadow .14s, background .3s;
+}
+.mic:active{transform:translateY(5px);box-shadow:0 3px 0 #6D28D9, 0 10px 22px -14px rgba(124,58,237,.7)}
+.mic svg{width:34%;height:34%}
+.mic .lbl{font-size:12px;font-weight:900;letter-spacing:1.2px;opacity:.95}
+.mic::before{
+  content:'';position:absolute;inset:0;border-radius:50%;pointer-events:none;
+  border:2.5px solid rgba(124,58,237,.45);
+  animation:micRing 2.2s ease-out infinite;
+}
+@keyframes micRing{0%{transform:scale(1);opacity:.75}100%{transform:scale(1.42);opacity:0}}
+.mic.listening{background:linear-gradient(160deg,#FB7185,#E11D48);
+  box-shadow:0 8px 0 #BE123C, 0 20px 44px -12px rgba(225,29,72,.78)}
+.mic.listening::before{border-color:rgba(225,29,72,.6);animation-duration:.85s}
+.mic.good{background:linear-gradient(160deg,#4ADE80,#16A34A);
+  box-shadow:0 8px 0 #15803D, 0 20px 40px -14px rgba(22,163,74,.72)}
+.mic.good::before{display:none}
+.mic.bad{background:linear-gradient(160deg,#FCA5A5,#EF4444);
+  box-shadow:0 8px 0 #DC2626, 0 20px 40px -14px rgba(239,68,68,.72)}
+.mic.bad::before{display:none}
+.mic:disabled{cursor:default}
+
+.vhearing{
+  flex:none;min-height:26px;max-width:100%;
+  font-size:clamp(15px,4.3vw,19px);font-weight:900;letter-spacing:1.4px;
+  color:#7C3AED;text-align:center;transition:color .2s;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.vhearing.ok{color:var(--ok)}
+.vhearing.err{color:var(--bad)}
+
+.vacts{display:none;gap:10px;width:min(360px,100%)}
+.vacts.on{display:flex}
+.vacts .sbtn{flex:1;height:48px}
+.vacts .sbtn.yes{color:#fff;background:var(--ok);box-shadow:0 3px 0 #178A4E}
+.vacts .sbtn.no{color:var(--bad);background:#fff;box-shadow:0 3px 0 #F5C9C9}
+
+.vfoot{flex:none;padding-bottom:calc(var(--bt) + 4px)}
+.vfoot .sbtn{width:100%;max-width:360px;margin:0 auto;display:block;height:44px;opacity:.8}
+
+/* ---------- FX 层 ---------- */
+#fx{position:fixed;inset:0;pointer-events:none;z-index:90;overflow:hidden}
+.spark{
+  position:absolute;font-size:20px;line-height:1;
+  animation:sparkFly .85s cubic-bezier(.15,.8,.3,1) forwards;
+}
+@keyframes sparkFly{
+  0%{opacity:1;transform:translate(0,0) scale(.4) rotate(0)}
+  60%{opacity:1}
+  100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(1.05) rotate(var(--rot))}
+}
+.confetti{
+  position:absolute;top:-24px;font-size:22px;line-height:1;
+  animation:confFall var(--dur,2.4s) linear forwards;
+}
+@keyframes confFall{
+  0%{opacity:1;transform:translateY(0) rotate(0)}
+  100%{opacity:.2;transform:translateY(112vh) rotate(var(--rot))}
+}
+/* toast */
+#toast{
+  position:fixed;left:50%;bottom:calc(var(--bt) + 176px);
+  transform:translate(-50%,12px);
+  z-index:95;pointer-events:none;opacity:0;transition:.3s cubic-bezier(.3,1.4,.5,1);
+  padding:10px 20px;border-radius:999px;background:rgba(44,42,61,.93);color:#fff;
+  font-size:14px;font-weight:900;letter-spacing:.6px;white-space:nowrap;
+  box-shadow:0 10px 30px -10px rgba(0,0,0,.4);backdrop-filter:blur(6px);
+}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+
+@media (prefers-reduced-motion: reduce){
+  *{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important}
+}
+/* 平板/桌面：横向排布点阵 */
+@media (min-width:760px) and (min-height:560px){
+  .qzone{flex-direction:row;align-items:center;justify-content:center;gap:clamp(24px,5vw,60px)}
+  .qcard{flex-direction:row}
+  .dots-box{order:2;flex:none;width:min(360px,36vw);min-height:0}
+  .dots{max-width:100%}
+  .opts{grid-template-columns:repeat(4,1fr);width:min(620px,100%)}
+  .opt{min-height:64px}
+  .lgrid{grid-template-columns:repeat(3,1fr);width:min(400px,100%)}
+  .modes{width:min(480px,100%)}
+  .hero h1{font-size:clamp(40px,5vw,60px)}
+}
+</style>
+</head>
+<body>
+
+<div id="bgdeco" aria-hidden="true"></div>
+
+<div id="app">
+  <header class="topbar">
+    <button class="tb-btn hidden" id="btnBack" aria-label="返回">←</button>
+    <div class="tb-title" id="tbTitle">九九乘法大冒险</div>
+    <div class="tb-right">
+      <button class="pill" id="btnSound">音效</button>
+      <button class="pill" id="btnVoice">朗读</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- 首页 -->
+    <section class="screen active" id="home">
+      <div class="hero">
+        <h1>九九乘法<br><span class="grad">大冒险</span></h1>
+        <p>背熟 45 句口诀 · 成为乘法小超人</p>
+        <div class="badge" id="homeBadge">🌟 已点亮 0 / 45 句</div>
+      </div>
+      <div class="modes">
+        <button class="mode" style="--mc:#FF8A3D;--msoft:#FFF0E4" data-go="levels">
+          <span class="ico">🎯</span>
+          <span class="body">
+            <span class="t">闯关模式</span>
+            <span class="d">9 个关卡，一关一关过</span>
+          </span>
+          <span class="tail" id="tailLevels">0 / 9 星</span>
+        </button>
+        <button class="mode" style="--mc:#8B5CF6;--msoft:#F2ECFF" data-go="challenge">
+          <span class="ico">⚡</span>
+          <span class="body">
+            <span class="t">60 秒挑战</span>
+            <span class="d">看看你能答对几道题</span>
+          </span>
+          <span class="tail" id="tailBest">最高 0</span>
+        </button>
+        <button class="mode" style="--mc:#25B36B;--msoft:#E1F8EC" data-go="table">
+          <span class="ico">🗺️</span>
+          <span class="body">
+            <span class="t">口诀地图</span>
+            <span class="d">45 句口诀，点点看</span>
+          </span>
+          <span class="tail" id="tailTable">0%</span>
+        </button>
+        <button class="mode" style="--mc:#EC4899;--msoft:#FFF0F7" data-go="voice">
+          <span class="ico">🎤</span>
+          <span class="body">
+            <span class="t">语音快答</span>
+            <span class="d" id="voiceDesc">说出答案，我来听</span>
+          </span>
+          <span class="tail" id="tailVoice">10 题</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- 关卡选择 -->
+    <section class="screen" id="levels">
+      <div class="sec-head">
+        <h2>选择关卡</h2>
+        <p>从「1 的乘法」开始，每关 9 道题</p>
+      </div>
+      <div class="lgrid" id="lgrid"></div>
+    </section>
+
+    <!-- 答题 -->
+    <section class="screen" id="play">
+      <div class="pbar-wrap"><div class="pbar" id="pbar"></div></div>
+      <div class="play-head">
+        <span class="chip" id="chipInfo">第 1 关</span>
+        <span class="chip combo" id="chipCombo" style="display:none">🔥 连击 0</span>
+        <span class="chip timer" id="chipTimer" style="display:none">⏱ 60</span>
+        <span class="chip score" id="chipScore" style="display:none">0 分</span>
+      </div>
+
+      <div class="qzone">
+        <div class="qcard" id="qcard">
+          <span class="num" id="qA" style="--c:#8B5CF6">7</span>
+          <span class="op">×</span>
+          <span class="num" id="qB" style="--c:#EC4899">8</span>
+          <span class="op">=</span>
+          <span class="qm" id="qM">?</span>
+        </div>
+        <div class="dots-box">
+          <div class="dots" id="dots"></div>
+          <div class="count-tip" id="countTip"></div>
+        </div>
+      </div>
+
+      <div class="hintbar"><div class="in" id="hintIn"></div></div>
+      <div class="opts" id="opts"></div>
+    </section>
+
+    <!-- 口诀地图 -->
+    <section class="screen" id="table">
+      <div class="sec-head">
+        <h2>口诀地图</h2>
+        <p>点一点，看口诀和图解</p>
+      </div>
+      <div class="tmap" id="tmap"></div>
+      <div class="tlegend">
+        <span><b style="background:#F3EDE2"></b>还没练</span>
+        <span><b style="background:#FFF0DC"></b>练过 1 次</span>
+        <span><b style="background:#25B36B"></b>练熟 2 次以上</span>
+      </div>
+    </section>
+
+    <!-- 语音快答 -->
+    <section class="screen" id="voice">
+      <div class="pbar-wrap"><div class="pbar" id="vbar"></div></div>
+      <div class="play-head">
+        <span class="chip" id="vChip">第 1 / 10 题</span>
+        <span class="chip combo" id="vCombo" style="display:none">🔥 连击 0</span>
+        <span class="chip score" id="vScore">0 分</span>
+      </div>
+
+      <div class="vzone">
+        <div class="qcard" id="vQcard">
+          <span class="num" id="vA" style="--c:#8B5CF6">7</span>
+          <span class="op">×</span>
+          <span class="num" id="vB" style="--c:#EC4899">8</span>
+          <span class="op">=</span>
+          <span class="qm" id="vM">?</span>
+        </div>
+
+        <button class="mic" id="vMic" aria-label="点一下开始说答案">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="9" y="2.2" width="6" height="11.4" rx="3" fill="currentColor" stroke="none"/>
+            <path d="M5.6 11a6.4 6.4 0 0 0 12.8 0"/>
+            <path d="M12 17.4V21"/>
+          </svg>
+          <span class="lbl" id="vMicLabel">点一下</span>
+        </button>
+
+        <div class="vhearing" id="vHearing"></div>
+
+        <div class="vacts" id="vActs">
+          <button class="sbtn yes" id="vOK">我答对了</button>
+          <button class="sbtn no" id="vNO">我答错了</button>
+        </div>
+      </div>
+
+      <div class="hintbar"><div class="in" id="vHint"></div></div>
+      <div class="vfoot"><button class="sbtn" id="vSkip">跳过这题</button></div>
+    </section>
+
+    <!-- 结算 -->
+    <section class="screen" id="result">
+      <div class="rs-emoji" id="rsEmoji">🎉</div>
+      <div class="rs-title" id="rsTitle">太棒了！</div>
+      <div class="rs-sub" id="rsSub"></div>
+      <div class="rs-stars" id="rsStars"></div>
+      <div class="rs-grid" id="rsGrid"></div>
+      <div class="rs-acts">
+        <button class="big-btn" id="btnAgain">再玩一次</button>
+        <button class="big-btn ghost" id="btnHome">回到首页</button>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div class="sheet-mask" id="sheetMask"></div>
+<div class="sheet" id="sheet">
+  <div class="grab"></div>
+  <div class="rhy" id="shRhy">七八五十六</div>
+  <div class="calc" id="shCalc">7 × 8 = 56</div>
+  <div class="dots" id="shDots" style="--dot:#8B5CF6"></div>
+  <div class="acts">
+    <button class="sbtn" id="shListen">读一遍</button>
+    <button class="sbtn pri" id="shClose">知道啦</button>
+  </div>
+</div>
+
+<div id="fx"></div>
+<div id="toast"></div>
+
+<script>
+"use strict";
+
+/* =========================================================
+   0. 基础工具
+   ========================================================= */
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const rand = n => Math.floor(Math.random() * n);
+const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = rand(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+
+/* =========================================================
+   1. 乘法口诀数据
+   ========================================================= */
+const CN = ['', '一', '二', '三', '四', '五', '六', '七', '八', '九'];
+
+// 积的中文读法：得六 / 一十 / 二十四
+function cnProduct(p) {
+  if (p < 10) return '得' + CN[p];
+  if (p === 10) return '一十';           // 二五一十
+  if (p < 20) return '十' + CN[p % 10];  // 三四十二 / 二七十四
+  const t = Math.floor(p / 10), o = p % 10;
+  return CN[t] + '十' + (o ? CN[o] : ''); // 二十四 / 八十一
+}
+
+// 口诀：小的数在前（二二得四 / 七八五十六）
+function makeRhyme(a, b) {
+  const lo = Math.min(a, b), hi = Math.max(a, b);
+  return CN[lo] + CN[hi] + cnProduct(lo * hi);
+}
+
+// 45 句小九九
+const FACTS = [];
+for (let a = 1; a <= 9; a++) {
+  for (let b = a; b <= 9; b++) {
+    FACTS.push({ a, b, p: a * b, key: a + '-' + b, rhyme: makeRhyme(a, b) });
+  }
+}
+
+// 颜色
+function colorOf(n) { return 'var(--c' + n + ')'; }
+function hexOf(n) { return getComputedStyle(document.documentElement).getPropertyValue('--c' + n).trim(); }
+
+/* =========================================================
+   2. 存档
+   ========================================================= */
+const KEY = 'mult99.v1';
+const DEFAULT_SAVE = { prof: {}, stars: {}, best: 0, voiceBest: 0, sound: true, voice: true };
+
+let save = (() => {
+  try {
+    const raw = localStorage.getItem(KEY);
+    if (!raw) return { ...DEFAULT_SAVE };
+    const o = JSON.parse(raw);
+    return { ...DEFAULT_SAVE, ...o, prof: o.prof || {}, stars: o.stars || {} };
+  } catch (e) { return { ...DEFAULT_SAVE }; }
+})();
+
+let saveTimer = null;
+function persist() {
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(() => {
+    try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) {}
+  }, 220);
+}
+
+// 熟练度：0-3
+function prof(key) { return save.prof[key] || 0; }
+function bumpProf(a, b, delta) {
+  const key = Math.min(a, b) + '-' + Math.max(a, b);
+  save.prof[key] = clamp(prof(key) + delta, 0, 3);
+  persist();
+}
+function masteredCount() {
+  // 答对一次就算「点亮」，答对两次以上算「熟练」
+  return FACTS.filter(f => prof(f.key) >= 1).length;
+}
+
+/* =========================================================
+   3. 音效（Web Audio 合成，零依赖）
+   ========================================================= */
+let actx = null, master = null;
+function ac() {
+  if (!actx) {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    actx = new AC();
+    master = actx.createGain();
+    master.gain.value = 0.5;
+    master.connect(actx.destination);
+  }
+  if (actx.state === 'suspended') actx.resume().catch(() => {});
+  return actx;
+}
+
+function beep(freq, dur, type, gain, delay, slideTo) {
+  if (!save.sound) return;
+  const c = ac(); if (!c) return;
+  dur = dur || 0.14; type = type || 'sine'; gain = gain || 0.12; delay = delay || 0;
+  try {
+    const o = c.createOscillator(), g = c.createGain();
+    o.type = type;
+    const t = c.currentTime + delay;
+    o.frequency.setValueAtTime(freq, t);
+    if (slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, t + dur);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(gain, t + 0.012);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g); g.connect(master);
+    o.start(t); o.stop(t + dur + 0.03);
+  } catch (e) {}
+}
+
+const sfx = {
+  tap()      { beep(660, 0.05, 'sine', 0.05); },
+  correct()  { [523.25, 659.25, 783.99].forEach((f, i) => beep(f, 0.17, 'triangle', 0.11, i * 0.055)); },
+  wrong()    { beep(330, 0.14, 'sine', 0.09); beep(247, 0.22, 'sine', 0.085, 0.11); },
+  combo(n)   {
+    const base = 523.25 * Math.pow(1.0595, Math.min(n, 12));
+    beep(base, 0.11, 'triangle', 0.11);
+    beep(base * 1.5, 0.10, 'triangle', 0.07, 0.05);
+  },
+  tick()     { beep(1046, 0.05, 'square', 0.035); },
+  win()      { [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, i) => beep(f, 0.32, 'triangle', 0.1, i * 0.09)); },
+  fail()     { [392, 330, 262].forEach((f, i) => beep(f, 0.26, 'sine', 0.09, i * 0.13)); },
+  count(i)   { beep(392 * Math.pow(1.0595, i * 2), 0.1, 'sine', 0.08); }
+};
+
+/* =========================================================
+   4. 朗读
+   ========================================================= */
+let voicesReady = false;
+function speak(text) {
+  if (!save.voice) return;
+  if (!('speechSynthesis' in window)) return;
+  try {
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = 'zh-CN';
+    u.rate = 0.88;
+    u.pitch = 1.08;
+    const zh = window.speechSynthesis.getVoices().find(v => /zh|Chinese/i.test(v.lang));
+    if (zh) u.voice = zh;
+    window.speechSynthesis.speak(u);
+  } catch (e) {}
+}
+if ('speechSynthesis' in window) {
+  window.speechSynthesis.onvoiceschanged = () => { voicesReady = true; };
+}
+
+/* =========================================================
+   5. 导航
+   ========================================================= */
+let curScreen = 'home';
+let screenStack = [];
+
+function go(name, opts) {
+  opts = opts || {};
+  $$('.screen').forEach(el => el.classList.remove('active'));
+  const el = document.getElementById(name);
+  if (el) el.classList.add('active');
+  if (!opts.replace && name !== curScreen) screenStack.push(curScreen);
+  curScreen = name;
+  $('#btnBack').classList.toggle('hidden', name === 'home');
+  $('#tbTitle').textContent =
+    name === 'home' ? '九九乘法大冒险' :
+    name === 'levels' ? '闯关模式' :
+    name === 'voice' ? '语音快答' :
+    name === 'play' || name === 'result'
+      ? (mode === 'level' ? '第 ' + st.n + ' 关' : mode === 'voice' ? '语音快答' : '60 秒挑战')
+      : name === 'table' ? '口诀地图' : '九九乘法大冒险';
+
+  if (name === 'levels') renderLevels();
+  if (name === 'table') renderTable();
+  if (name === 'home') renderHome();
+}
+
+$('#btnBack').addEventListener('click', () => {
+  sfx.tap();
+  if (mode && (curScreen === 'play' || curScreen === 'result' || curScreen === 'voice')) {
+    stopChallengeTimer();
+    stopListen();
+    go(mode === 'level' ? 'levels' : 'home');
+    return;
+  }
+  const prev = screenStack.pop() || 'home';
+  go(prev === curScreen ? 'home' : prev, { replace: true });
+});
+
+$$('.mode').forEach(btn => {
+  btn.addEventListener('click', () => {
+    ac(); sfx.tap();
+    const t = btn.dataset.go;
+    if (t === 'challenge') startChallenge();
+    else if (t === 'voice') startVoice();
+    else go(t);
+  });
+});
+
+/* 音效/朗读开关 */
+function syncToggles() {
+  $('#btnSound').classList.toggle('off', !save.sound);
+  $('#btnVoice').classList.toggle('off', !save.voice);
+}
+$('#btnSound').addEventListener('click', () => {
+  save.sound = !save.sound; persist(); syncToggles();
+  if (save.sound) { ac(); sfx.tap(); }
+});
+$('#btnVoice').addEventListener('click', () => {
+  save.voice = !save.voice; persist(); syncToggles();
+  if (save.voice) speak('乘法口诀');
+  else if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+});
+syncToggles();
+
+/* =========================================================
+   6. 首页渲染
+   ========================================================= */
+function renderHome() {
+  const m = masteredCount();
+  $('#homeBadge').textContent = '🌟 已点亮 ' + m + ' / 45 句';
+  const starSum = Object.values(save.stars).reduce((s, v) => s + v, 0);
+  $('#tailLevels').textContent = starSum + ' / 27 星';
+  $('#tailBest').textContent = '最高 ' + save.best;
+  $('#tailTable').textContent = Math.round(m / 45 * 100) + '%';
+
+  const vOK = micReady();
+  $('#tailVoice').textContent = vOK ? (save.voiceBest ? '最高 ' + save.voiceBest : '10 题') : '自评';
+  $('#voiceDesc').textContent = vOK ? '说出答案，我来听' : '没有麦克风，看图自评';
+}
+
+// 背景漂浮数字
+(function bgDeco() {
+  const box = $('#bgdeco');
+  const spots = [
+    { l: 4, t: 10, s: 1 }, { l: 84, t: 16, s: 1.3 }, { l: 12, t: 76, s: 1.15 },
+    { l: 72, t: 68, s: 0.9 }, { l: 46, t: 4, s: 0.8 }, { l: 88, t: 84, s: 1.05 },
+    { l: 30, t: 44, s: 0.7 }
+  ];
+  spots.forEach((p, i) => {
+    const s = document.createElement('span');
+    s.textContent = String(1 + (i * 3) % 9);
+    s.style.left = p.l + '%';
+    s.style.top = p.t + '%';
+    s.style.transform = 'scale(' + p.s + ')';
+    s.style.animationDelay = (i * 0.7) + 's';
+    box.appendChild(s);
+  });
+})();
+
+/* =========================================================
+   7. 关卡选择
+   ========================================================= */
+function renderLevels() {
+  const g = $('#lgrid');
+  g.innerHTML = '';
+  for (let n = 1; n <= 9; n++) {
+    const star = save.stars[n] || 0;
+    const b = document.createElement('button');
+    b.className = 'lv' + (star > 0 ? ' done' : '');
+    b.dataset.n = n;
+    b.setAttribute('aria-label', n + ' 的乘法');
+    b.style.setProperty('--lc', colorOf(n));
+    b.innerHTML =
+      '<span class="num-bg">' + n + '</span>' +
+      '<span class="n">' + n + '</span>' +
+      '<span class="x">的乘法</span>' +
+      '<span class="stars">' +
+        [1, 2, 3].map(k => '<i class="' + (k <= star ? 'f' : '') + '">★</i>').join('') +
+      '</span>';
+    b.addEventListener('click', () => { ac(); sfx.tap(); startLevel(n); });
+    g.appendChild(b);
+  }
+}
+
+/* =========================================================
+   8. 出题 / 出选项
+   ========================================================= */
+function makeOptions(a, b) {
+  const p = a * b;
+  const used = new Set([p]);
+  // 优先「容易混淆」的邻近乘积
+  const near = [
+    a * (b + 1), a * (b - 1), (a + 1) * b, (a - 1) * b,
+    a * (b + 2), (a + 2) * b,
+    p + a, p - a, p + b, p - b,
+    p + 1, p - 1, p + 10, p - 10
+  ].filter(x => x > 0 && x <= 81 && x !== p);
+  shuffle(near);
+  const out = [p];
+  for (const x of near) {
+    if (out.length >= 4) break;
+    if (!used.has(x)) { used.add(x); out.push(x); }
+  }
+  let guard = 0;
+  while (out.length < 4 && guard++ < 200) {
+    const x = 1 + rand(81);
+    if (!used.has(x)) { used.add(x); out.push(x); }
+  }
+  return shuffle(out);
+}
+
+/* =========================================================
+   9. 游戏状态
+   ========================================================= */
+let mode = null;   // 'level' | 'challenge'
+let st = {};
+let challengeTimer = null;
+
+function newQ(a, b) {
+  return { a, b, p: a * b, rhyme: makeRhyme(a, b), key: Math.min(a, b) + '-' + Math.max(a, b) };
+}
+
+/* ---------- 关卡模式 ---------- */
+function startLevel(n) {
+  mode = 'level';
+  st = {
+    n, queue: [], idx: 0, wrong: 0, answered: 0,
+    combo: 0, maxCombo: 0, score: 0,
+    q: null, locked: false, counting: false, retry: false,
+    t0: Date.now()
+  };
+  for (let k = 1; k <= 9; k++) st.queue.push(newQ(n, k));
+  go('play');
+  $('#chipInfo').style.display = '';
+  $('#chipInfo').textContent = '第 ' + n + ' 关';
+  $('#chipCombo').style.display = 'none';
+  $('#chipTimer').style.display = 'none';
+  $('#chipScore').style.display = 'none';
+  nextQ();
+}
+
+/* ---------- 挑战模式 ---------- */
+function startChallenge() {
+  mode = 'challenge';
+  stopChallengeTimer();
+  const left = 60;
+  st = {
+    n: 0, queue: [], idx: 0, wrong: 0, answered: 0,
+    combo: 0, maxCombo: 0, score: 0,
+    q: null, locked: false, counting: false, retry: false,
+    left, t0: Date.now(), over: false
+  };
+  // 随机池：81 种组合
+  const pool = [];
+  for (let a = 1; a <= 9; a++) for (let b = 1; b <= 9; b++) pool.push([a, b]);
+  st.queue = shuffle(pool).map(([a, b]) => newQ(a, b));
+
+  go('play');
+  $('#chipInfo').style.display = 'none';
+  $('#chipCombo').style.display = '';
+  $('#chipTimer').style.display = '';
+  $('#chipScore').style.display = '';
+  updateChallengeHud();
+
+  // 用时间戳算剩余，而不是递减计数：
+  // 浏览器在切后台/负载高时会节流 setInterval，递减会走慢，时间戳不会。
+  challengeTimer = setInterval(tickChallenge, 200);
+
+  nextQ();
+}
+
+function tickChallenge() {
+  if (st.over || !st.t0) return;
+  const left = Math.max(0, 60 - Math.floor((Date.now() - st.t0) / 1000));
+  if (left !== st.left) {
+    if (left <= 5 && left > 0) sfx.tick();
+    st.left = left;
+    updateChallengeHud();
+    $('#pbar').style.width = Math.max(0, left / 60 * 100) + '%';
+  }
+  if (left <= 0) { stopChallengeTimer(); endChallenge(); }
+}
+function stopChallengeTimer() { if (challengeTimer) { clearInterval(challengeTimer); challengeTimer = null; } }
+
+// 切回前台立刻校正一次，避免浏览器后台节流导致的延迟
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden && mode === 'challenge' && !st.over && st.t0) tickChallenge();
+});
+function updateChallengeHud() {
+  const t = $('#chipTimer');
+  t.textContent = '⏱ ' + Math.max(0, st.left);
+  t.classList.toggle('warn', st.left <= 10);
+  $('#chipCombo').textContent = '🔥 连击 ' + st.combo;
+  $('#chipCombo').style.display = st.combo >= 2 ? '' : 'none';
+  $('#chipScore').textContent = st.score + ' 分';
+}
+
+/* =========================================================
+   10. 渲染题目
+   ========================================================= */
+function renderDotsHTML(rows, cols) {
+  const total = rows * cols;
+  let h = '';
+  for (let i = 0; i < total; i++) h += '<i style="--i:' + i + '"></i>';
+  return '<div class="dots" style="--cols:' + cols + '">' + h + '</div>';
+}
+
+function nextQ() {
+  if (st.idx >= st.queue.length) {
+    if (mode === 'level') endLevel();
+    else { st.queue = shuffle(st.queue); st.idx = 0; nextQ(); }
+    return;
+  }
+  countToken++;              // 作废可能还在跑的「数一数」
+  st.q = st.queue[st.idx];
+  st.locked = false;
+  st.retry = false;
+  st.counting = false;
+  $('#countTip').classList.remove('on');
+  renderQ();
+}
+
+function renderQ() {
+  const q = st.q;
+
+  // 顶栏进度
+  if (mode === 'level') {
+    $('#pbar').style.width = (st.idx / st.queue.length * 100) + '%';
+    $('#chipInfo').textContent = '第 ' + (st.idx + 1) + ' / ' + st.queue.length + ' 题';
+  } else {
+    $('#pbar').style.width = Math.max(0, st.left / 60 * 100) + '%';
+  }
+
+  // 题目
+  const qc = $('#qcard');
+  qc.classList.remove('solved');
+  qc.style.animation = 'none';
+  void qc.offsetWidth;
+  qc.style.animation = '';
+  $('#qA').textContent = q.a;
+  $('#qA').style.setProperty('--c', colorOf(q.a));
+  $('#qB').textContent = q.b;
+  $('#qB').style.setProperty('--c', colorOf(q.b));
+  $('#qM').textContent = '?';
+
+  // 点阵：a 行 b 列
+  const db = $('#dots');
+  db.outerHTML = '<div class="dots" id="dots" style="--cols:' + q.b + ';--dot:' + colorOf(q.a) + '"></div>';
+  const nd = $('#dots');
+  let h = '';
+  for (let i = 0; i < q.a * q.b; i++) h += '<i style="--i:' + i + '"></i>';
+  nd.innerHTML = h;
+
+  $('#countTip').classList.remove('on');
+  $('#countTip').textContent = '';
+
+  // 选项
+  const opts = makeOptions(q.a, q.b);
+  const box = $('#opts');
+  box.innerHTML = '';
+  opts.forEach(v => {
+    const b = document.createElement('button');
+    b.className = 'opt';
+    b.textContent = v;
+    b.dataset.v = v;
+    b.addEventListener('click', () => answer(b, v));
+    box.appendChild(b);
+  });
+}
+
+/* =========================================================
+   11. 作答
+   ========================================================= */
+let answerGuard = 0;
+
+function answer(btn, v) {
+  if (st.locked || st.counting || st.over) return;
+  const q = st.q;
+  const right = v === q.p;
+
+  if (right) {
+    st.locked = true;
+    answerGuard++;
+
+    // 点对：亮绿
+    $$('#opts .opt').forEach(o => o.classList.remove('hint'));
+    btn.classList.add('good');
+    $$('#opts .opt').forEach(o => {
+      o.disabled = true;
+      if (o !== btn) o.classList.add('dim');
+    });
+
+    // 题目显示答案
+    $('#qM').textContent = q.p;
+    $('#qcard').classList.add('solved');
+
+    // 点阵变绿 + 波浪点亮
+    const dots = $$('#dots i');
+    dots.forEach((d, i) => {
+      d.style.transitionDelay = (i * 7) + 'ms';
+      d.classList.add('lit');
+    });
+    setTimeout(() => { dots.forEach(d => { d.style.transitionDelay = ''; }); }, 1200);
+
+    // 计分
+    st.answered++;
+    st.combo++;
+    st.maxCombo = Math.max(st.maxCombo, st.combo);
+    bumpProf(q.a, q.b, 1);
+    st.score += 10 + Math.min(st.combo - 1, 9) * 2;
+
+    // 音效 + 粒子
+    if (st.combo >= 2) sfx.combo(st.combo); else sfx.correct();
+    sparkAt(btn, st.combo >= 3 ? 9 : 6);
+
+    if (st.combo >= 3) showToast('🔥 连击 ' + st.combo + '！');
+    if (mode === 'challenge') updateChallengeHud();
+
+    // 下一题
+    const wait = st.combo >= 5 ? 560 : 700;
+    setTimeout(() => {
+      st.idx++;
+      if (mode === 'challenge' && st.over) return;
+      nextQ();
+    }, wait);
+
+  } else {
+    // 答错
+    st.locked = true;
+    st.wrong++;
+    st.combo = 0;
+    bumpProf(q.a, q.b, -1);
+
+    if (mode === 'challenge') {
+      st.answered++;
+      sfx.wrong();
+      btn.classList.add('bad');
+      $$('#opts .opt').forEach(o => o.disabled = true);
+      // 高亮正确答案
+      $$('#opts .opt').forEach(o => {
+        if (Number(o.dataset.v) === q.p) { o.classList.add('good'); o.classList.remove('dim'); }
+      });
+      $('#qM').textContent = q.p;
+      $('#qcard').classList.add('solved');
+      speak(q.rhyme);
+      updateChallengeHud();
+      setTimeout(() => {
+        st.idx++;
+        if (st.over) return;
+        nextQ();
+      }, 1150);
+      return;
+    }
+
+    // 闯关模式：让孩子自己点出正确答案
+    sfx.wrong();
+    btn.classList.add('bad');
+    bobHint();
+
+    // 显示口诀提示条
+    $('#hintIn').textContent = '想一想：' + q.rhyme;
+    $('#hintIn').classList.add('on');
+    setTimeout(() => $('#hintIn').classList.remove('on'), 2600);
+
+    speak(q.rhyme);
+
+    // 只留正确答案可点，其余全部锁死
+    $$('#opts .opt').forEach(o => {
+      if (o === btn) { o.disabled = true; }                       // 保持红色，不加 dim
+      else if (Number(o.dataset.v) === q.p) {
+        setTimeout(() => o.classList.add('hint'), 520);
+      } else { o.disabled = true; o.classList.add('dim'); }
+    });
+
+    // 520ms 后允许点正确答案
+    setTimeout(() => { st.locked = false; st.retry = true; }, 520);
+  }
+}
+
+// 答错时点阵「抖一抖」
+function bobHint() {
+  const d = $('#dots');
+  if (!d) return;
+  d.style.animation = 'shake .4s';
+  setTimeout(() => { d.style.animation = ''; }, 440);
+}
+
+// 星星粒子
+function sparkAt(el, n) {
+  const r = el.getBoundingClientRect();
+  const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+  const icons = ['⭐', '✨', '💫', '🌟'];
+  for (let i = 0; i < n; i++) {
+    const s = document.createElement('div');
+    s.className = 'spark';
+    s.textContent = icons[i % icons.length];
+    s.style.left = cx + 'px';
+    s.style.top = cy + 'px';
+    s.style.fontSize = (13 + rand(12)) + 'px';
+    const ang = (Math.PI * 2 * i) / n + Math.random() * 0.8;
+    const dist = 65 + rand(70);
+    s.style.setProperty('--dx', Math.cos(ang) * dist + 'px');
+    s.style.setProperty('--dy', (Math.sin(ang) * dist - 30) + 'px');
+    s.style.setProperty('--rot', (rand(540) - 270) + 'deg');
+    $('#fx').appendChild(s);
+    setTimeout(() => s.remove(), 950);
+  }
+}
+
+function showToast(msg) {
+  const t = $('#toast');
+  t.textContent = msg;
+  t.classList.add('on');
+  clearTimeout(showToast._t);
+  showToast._t = setTimeout(() => t.classList.remove('on'), 1100);
+}
+
+/* =========================================================
+   12. 数一数（点阵逐行点亮）
+   ========================================================= */
+let countToken = 0;
+async function countDots() {
+  if (st.counting || !st.q) return;
+  st.counting = true;
+  const my = ++countToken;
+  const q = st.q;
+  const dots = $$('#dots i');
+  const per = q.b;
+  const tip = $('#countTip');
+
+  dots.forEach(d => d.classList.remove('lit'));
+  tip.classList.add('on');
+
+  for (let r = 0; r < q.a; r++) {
+    if (my !== countToken) return;   // 已经换题了，放弃本次计数
+    for (let c = 0; c < per; c++) {
+      const el = dots[r * per + c];
+      if (el) el.classList.add('lit');
+    }
+    tip.textContent = (r + 1) * per;
+    sfx.count(r);
+    await sleep(230);
+  }
+  if (my !== countToken) return;
+  await sleep(700);
+  if (my !== countToken) return;
+  dots.forEach(d => d.classList.remove('lit'));
+  tip.classList.remove('on');
+  st.counting = false;
+  tip.textContent = '';
+}
+
+/* =========================================================
+   13. 结算
+   ========================================================= */
+function endLevel() {
+  const n = st.n;
+  const secs = Math.round((Date.now() - st.t0) / 1000);
+  const acc = st.answered + st.wrong > 0
+    ? Math.round(st.answered / (st.answered + st.wrong) * 100) : 100;
+
+  let star = 1;
+  if (st.wrong === 0) star = 3;
+  else if (st.wrong <= 2) star = 2;
+
+  const prev = save.stars[n] || 0;
+  if (star > prev) { save.stars[n] = star; persist(); }
+
+  mode = 'level';
+  renderResult({
+    emoji: star === 3 ? '🏆' : star === 2 ? '🎉' : '💪',
+    title: star === 3 ? '完美通关！' : star === 2 ? '通关啦！' : '过关了',
+    sub: '第 ' + n + ' 关 · ' + n + ' 的乘法',
+    stars: star,
+    cells: [
+      { v: secs + '秒', l: '用时' },
+      { v: acc + '%', l: '正确率' },
+      { v: st.wrong, l: '答错' }
+    ],
+    again: () => startLevel(n)
+  });
+  if (star === 3) { sfx.win(); confetti(26); } else if (star === 2) { sfx.win(); confetti(14); } else { sfx.tap(); }
+}
+
+function endChallenge() {
+  st.over = true;
+  const right = st.answered - st.wrong;
+  const isBest = st.score > save.best;
+  if (isBest) { save.best = st.score; persist(); }
+  const acc = st.answered > 0 ? Math.round(right / st.answered * 100) : 0;
+
+  renderResult({
+    emoji: st.score >= 150 ? '🚀' : st.score >= 80 ? '🎯' : '🌱',
+    title: isBest && st.score > 0 ? '新纪录！' : '时间到！',
+    sub: isBest && st.score > 0 ? '比之前都厉害' : '再来一次试试更高分',
+    stars: 0,
+    cells: [
+      { v: st.score, l: '得分' },
+      { v: right, l: '答对' },
+      { v: 'x' + st.maxCombo, l: '最高连击' }
+    ],
+    again: () => startChallenge()
+  });
+  if (st.score >= 80) { sfx.win(); confetti(20); } else { sfx.fail(); }
+}
+
+function renderResult(o) {
+  $('#rsEmoji').textContent = o.emoji;
+  $('#rsEmoji').style.animation = 'none'; void $('#rsEmoji').offsetWidth; $('#rsEmoji').style.animation = '';
+  $('#rsTitle').textContent = o.title;
+  $('#rsSub').textContent = o.sub;
+
+  const starsEl = $('#rsStars');
+  starsEl.innerHTML = '';
+  if (o.stars > 0) {
+    [1, 2, 3].forEach((k, i) => {
+      const i2 = document.createElement('i');
+      i2.textContent = '★';
+      starsEl.appendChild(i2);
+      if (k <= o.stars) setTimeout(() => { i2.classList.add('f'); sfx.combo(k); }, 320 + i * 240);
+    });
+  } else {
+    starsEl.style.display = 'none';
+  }
+  starsEl.style.display = o.stars > 0 ? 'flex' : 'none';
+
+  $('#rsGrid').innerHTML = o.cells
+    .map(c => '<div class="rs-cell"><b>' + c.v + '</b><span>' + c.l + '</span></div>')
+    .join('');
+
+  const again = $('#btnAgain');
+  const clone = again.cloneNode(true);
+  again.parentNode.replaceChild(clone, again);
+  clone.addEventListener('click', () => { sfx.tap(); o.again(); });
+
+  go('result', { replace: true });
+}
+
+$('#btnHome').addEventListener('click', () => {
+  sfx.tap();
+  stopChallengeTimer();
+  screenStack = [];
+  go('home', { replace: true });
+});
+
+function confetti(n) {
+  const icons = ['🎉', '⭐', '✨', '🎊', '💫'];
+  for (let i = 0; i < n; i++) {
+    const c = document.createElement('div');
+    c.className = 'confetti';
+    c.textContent = icons[i % icons.length];
+    c.style.left = (5 + Math.random() * 90) + '%';
+    c.style.fontSize = (14 + rand(14)) + 'px';
+    c.style.setProperty('--dur', (1.8 + Math.random() * 1.4) + 's');
+    c.style.setProperty('--rot', (rand(720) - 360) + 'deg');
+    c.style.animationDelay = (Math.random() * 0.7) + 's';
+    $('#fx').appendChild(c);
+    setTimeout(() => c.remove(), 3600);
+  }
+}
+
+/* =========================================================
+   14. 口诀地图
+   ========================================================= */
+function renderTable() {
+  const box = $('#tmap');
+  box.innerHTML = '';
+
+  // 传统排列：第 n 行有 n 个格子 (1,n) (2,n) ... (n,n)
+  for (let hi = 1; hi <= 9; hi++) {
+    const row = document.createElement('div');
+    row.className = 'trow';
+    for (let lo = 1; lo <= hi; lo++) {
+      const p = prof(lo + '-' + hi);
+      const b = document.createElement('button');
+      b.className = 'tcell';
+      b.dataset.p = p >= 2 ? 3 : p;
+      b.innerHTML = '<span>' + lo + '×' + hi + '</span><span class="a">' + (lo * hi) + '</span>';
+      b.addEventListener('click', () => openSheet(lo, hi));
+      row.appendChild(b);
+    }
+    box.appendChild(row);
+  }
+}
+
+let sheetCtx = null;
+function openSheet(a, b) {
+  ac(); sfx.tap();
+  sheetCtx = { a, b };
+  const lo = Math.min(a, b), hi = Math.max(a, b);
+  $('#shRhy').textContent = makeRhyme(lo, hi);
+  $('#shRhy').style.setProperty('--sc', colorOf(lo));
+  $('#shCalc').textContent = lo + ' × ' + hi + ' = ' + (lo * hi) + '　（' + countRhythm(lo, hi) + '）';
+  const d = $('#shDots');
+  d.style.setProperty('--cols', hi);
+  d.style.setProperty('--dot', colorOf(lo));
+  let h = '';
+  for (let i = 0; i < lo * hi; i++) h += '<i style="--i:' + i + '"></i>';
+  d.innerHTML = h;
+  $('#sheetMask').classList.add('on');
+  $('#sheet').classList.add('on');
+}
+
+// 数数节奏：8 16 24 ... 56
+function countRhythm(a, b) {
+  const lo = Math.min(a, b), hi = Math.max(a, b);
+  const arr = [];
+  for (let i = 1; i <= lo; i++) arr.push(i * hi);
+  return arr.join('、');
+}
+
+function closeSheet() {
+  $('#sheetMask').classList.remove('on');
+  $('#sheet').classList.remove('on');
+}
+$('#sheetMask').addEventListener('click', closeSheet);
+$('#shClose').addEventListener('click', () => { sfx.tap(); closeSheet(); });
+$('#shListen').addEventListener('click', () => {
+  if (!sheetCtx) return;
+  speak(makeRhyme(Math.min(sheetCtx.a, sheetCtx.b), Math.max(sheetCtx.a, sheetCtx.b)));
+  sfx.tap();
+});
+
+/* =========================================================
+   15. 键盘（给电脑用）
+   ========================================================= */
+document.addEventListener('keydown', e => {
+  if (curScreen !== 'play') {
+    if (e.key === 'Escape') { if ($('#sheet').classList.contains('on')) closeSheet(); }
+    return;
+  }
+  if (e.key === ' ' || e.key === 'c') { e.preventDefault(); countDots(); }
+  const n = Number(e.key);
+  if (n >= 0 && n <= 9) {
+    const btn = $$('#opts .opt').find(o => o.dataset.v === e.key);
+    if (btn && !btn.disabled) btn.click();
+  }
+});
+
+/* =========================================================
+   16. 点阵上双击 / 长按 → 数一数
+   ========================================================= */
+let lastDotTap = 0;
+$('#play').addEventListener('click', e => {
+  if (e.target.closest('.dots')) {
+    const now = Date.now();
+    if (now - lastDotTap < 400) { countDots(); lastDotTap = 0; }
+    else lastDotTap = now;
+  }
+});
+
+/* =========================================================
+   17. 语音快答
+   ========================================================= */
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+const VOICE_TOTAL = 10;
+
+let vs = null;
+let recog = null;
+let voiceTimer = null;
+
+// 麦克风要安全上下文（https / localhost）才给用
+function micReady() {
+  return !!SR && window.isSecureContext === true;
+}
+
+/* ---- 中文数字 → 数值 ----
+   "五十六"→56  "七八五十六"→[7,8,56]  "八十一"→81  "56"→56 */
+const CN_NUM = {
+  '零': 0, '〇': 0, '一': 1, '幺': 1, '二': 2, '两': 2, '三': 3,
+  '四': 4, '五': 5, '六': 6, '七': 7, '八': 8, '九': 9
+};
+
+function extractNums(str) {
+  const out = [];
+  const s = String(str);
+  let i = 0;
+  while (i < s.length) {
+    const c = s[i];
+    // 阿拉伯数字整段
+    if (c >= '0' && c <= '9') {
+      let j = i;
+      while (j < s.length && s[j] >= '0' && s[j] <= '9') j++;
+      out.push(parseInt(s.slice(i, j), 10));
+      i = j;
+      continue;
+    }
+    // 开头的「十」
+    if (c === '十') {
+      let val = 10, j = i + 1;
+      const d = CN_NUM[s[j]];
+      if (d !== undefined && d > 0) { val += d; j++; }
+      out.push(val);
+      i = j;
+      continue;
+    }
+    const d = CN_NUM[c];
+    if (d !== undefined && d !== 0) {
+      const j = i + 1;
+      if (s[j] === '十') {           // 「五十六」「八十」
+        let val = d * 10, k = j + 1;
+        const d2 = CN_NUM[s[k]];
+        if (d2 !== undefined && d2 > 0) { val += d2; k++; }
+        out.push(val);
+        i = k;
+        continue;
+      }
+      out.push(d);                   // 单个数字
+      i++;
+      continue;
+    }
+    i++;
+  }
+  return out;
+}
+
+// 判定孩子说的对不对：说完整口诀算对，或报出了正确的积
+function judgeSpeech(text, q) {
+  const s = String(text || '').replace(/[\s，。、,．.!！?？~～·]/g, '');
+  if (!s) return false;
+  if (s.indexOf(q.rhyme) >= 0) return true;
+  return extractNums(s).indexOf(q.p) >= 0;
+}
+
+/* ---- 一局语音快答 ---- */
+function startVoice() {
+  mode = 'voice';
+  const pool = [];
+  for (let a = 1; a <= 9; a++) for (let b = 1; b <= 9; b++) pool.push([a, b]);
+  shuffle(pool);
+  vs = {
+    queue: pool.slice(0, VOICE_TOTAL).map(p => newQ(p[0], p[1])),
+    idx: 0, q: null, combo: 0, maxCombo: 0,
+    right: 0, wrong: 0, locked: false, listening: false,
+    t0: Date.now(), auto: !micReady()
+  };
+  go('voice');
+  renderHome();
+  nextVoiceQ();
+}
+
+function nextVoiceQ() {
+  if (!vs) return;
+  stopListen();
+  if (vs.idx >= vs.queue.length) return endVoice();
+  vs.q = vs.queue[vs.idx];
+  vs.locked = false;
+  vs.listening = false;
+  renderVoiceQ();
+}
+
+function renderVoiceQ() {
+  const q = vs.q;
+  $('#vbar').style.width = (vs.idx / vs.queue.length * 100) + '%';
+  $('#vChip').textContent = '第 ' + (vs.idx + 1) + ' / ' + vs.queue.length + ' 题';
+  $('#vCombo').textContent = '🔥 连击 ' + vs.combo;
+  $('#vCombo').style.display = vs.combo >= 2 ? '' : 'none';
+  $('#vScore').textContent = vs.right + ' 分';
+
+  $('#vA').textContent = q.a;
+  $('#vA').style.setProperty('--c', colorOf(q.a));
+  $('#vB').textContent = q.b;
+  $('#vB').style.setProperty('--c', colorOf(q.b));
+  $('#vM').textContent = '?';
+  $('#vQcard').classList.remove('solved');
+
+  const mic = $('#vMic');
+  mic.className = 'mic';
+  mic.disabled = false;
+  $('#vMicLabel').textContent = vs.auto ? '看答案' : '点一下';
+
+  const h = $('#vHearing');
+  h.textContent = vs.auto ? '先大声说出答案' : '';
+  h.className = 'vhearing';
+
+  $('#vActs').classList.remove('on');
+  $('#vHint').classList.remove('on');
+  $('#vSkip').style.visibility = 'visible';
+}
+
+function resetMic() {
+  const mic = $('#vMic');
+  mic.classList.remove('listening');
+  if (vs && !vs.locked) $('#vMicLabel').textContent = vs.auto ? '看答案' : '点一下';
+}
+
+function voiceHint(t) {
+  const el = $('#vHint');
+  el.textContent = t;
+  el.classList.add('on');
+  clearTimeout(voiceHint._t);
+  voiceHint._t = setTimeout(() => el.classList.remove('on'), 2400);
+}
+
+/* ---- 开始听 ---- */
+function startListen() {
+  if (!vs || vs.locked || vs.listening) return;
+  if (!SR) return revealAnswer();
+
+  try {
+    recog = new SR();
+  } catch (e) { return revealAnswer(); }
+
+  recog.lang = 'zh-CN';
+  recog.continuous = false;
+  recog.interimResults = true;
+  recog.maxAlternatives = 5;
+
+  vs.listening = true;
+  const mic = $('#vMic');
+  mic.classList.add('listening');
+  $('#vMicLabel').textContent = '在听…';
+  $('#vHearing').textContent = '';
+  $('#vHearing').className = 'vhearing';
+
+  let settled = false;
+
+  recog.onresult = (e) => {
+    if (settled) return;
+    let finalText = '';
+    for (let i = e.resultIndex; i < e.results.length; i++) {
+      const res = e.results[i];
+      // 逐个候选试，命中即刻判对
+      for (let j = 0; j < res.length; j++) {
+        const t = ((res[j] && res[j].transcript) || '').trim();
+        if (!t) continue;
+        $('#vHearing').textContent = '「' + t + '」';
+        if (judgeSpeech(t, vs.q)) {
+          settled = true;
+          stopListen();
+          return voiceCorrect();
+        }
+      }
+      if (res.isFinal) finalText = ((res[0] && res[0].transcript) || '').trim();
+    }
+    if (finalText) {
+      settled = true;
+      stopListen();
+      voiceWrong(finalText);
+    }
+  };
+
+  recog.onerror = (ev) => {
+    if (settled) return;
+    settled = true;
+    stopListen();
+    resetMic();
+    if (ev.error === 'not-allowed' || ev.error === 'service-not-allowed') {
+      voiceHint('麦克风没权限，去浏览器设置里允许一下');
+    } else if (ev.error === 'no-speech') {
+      voiceHint('没听到声音，再点一下');
+    } else {
+      voiceHint('没听清，再点一下试试');
+    }
+  };
+
+  recog.onend = () => {
+    if (settled) return;
+    settled = true;
+    stopListen();
+    resetMic();
+    if (!vs.locked) voiceHint('没听清，再点一下试试');
+  };
+
+  try {
+    recog.start();
+  } catch (e) {
+    settled = true;
+    stopListen();
+    resetMic();
+    voiceHint('麦克风打不开，试试换个浏览器');
+    return;
+  }
+
+  clearTimeout(voiceTimer);
+  voiceTimer = setTimeout(() => {
+    if (vs.listening && !settled) {
+      settled = true;
+      stopListen();
+      resetMic();
+      if (!vs.locked) voiceHint('没听到声音，再点一下');
+    }
+  }, 9000);
+}
+
+function stopListen() {
+  clearTimeout(voiceTimer);
+  if (vs) vs.listening = false;
+  if (recog) {
+    const r = recog;
+    recog = null;
+    try { r.abort(); } catch (e) {}
+  }
+}
+
+/* ---- 判对 ---- */
+function voiceCorrect() {
+  if (!vs || vs.locked) return;
+  vs.locked = true;
+  vs.right++;
+  vs.combo++;
+  vs.maxCombo = Math.max(vs.maxCombo, vs.combo);
+  bumpProf(vs.q.a, vs.q.b, 1);
+
+  const mic = $('#vMic');
+  mic.classList.remove('listening');
+  mic.classList.add('good');
+  mic.disabled = true;
+  $('#vMicLabel').textContent = '答对啦';
+
+  const h = $('#vHearing');
+  h.textContent = vs.q.rhyme;
+  h.className = 'vhearing ok';
+
+  $('#vM').textContent = vs.q.p;
+  $('#vQcard').classList.add('solved');
+  $('#vScore').textContent = vs.right + ' 分';
+  $('#vCombo').textContent = '🔥 连击 ' + vs.combo;
+  $('#vCombo').style.display = vs.combo >= 2 ? '' : 'none';
+
+  if (vs.combo >= 2) sfx.combo(vs.combo); else sfx.correct();
+  sparkAt(mic, vs.combo >= 3 ? 9 : 6);
+
+  vs.idx++;
+  setTimeout(() => { if (mode === 'voice') nextVoiceQ(); }, 1020);
+}
+
+/* ---- 判错 ---- */
+function voiceWrong(heard) {
+  if (!vs || vs.locked) return;
+  vs.locked = true;
+  vs.wrong++;
+  vs.combo = 0;
+  bumpProf(vs.q.a, vs.q.b, -1);
+
+  const mic = $('#vMic');
+  mic.classList.remove('listening');
+  mic.classList.add('bad');
+  mic.disabled = true;
+  $('#vMicLabel').textContent = '再想想';
+
+  const h = $('#vHearing');
+  h.textContent = heard ? '听到「' + heard + '」，应该是 ' + vs.q.p : '答案是 ' + vs.q.p;
+  h.className = 'vhearing err';
+
+  $('#vM').textContent = vs.q.p;
+  $('#vQcard').classList.add('solved');
+  $('#vCombo').style.display = 'none';
+  $('#vScore').textContent = vs.right + ' 分';
+
+  voiceHint(vs.q.rhyme);
+  speak(vs.q.rhyme);
+  sfx.wrong();
+
+  vs.idx++;
+  setTimeout(() => { if (mode === 'voice') nextVoiceQ(); }, 2200);
+}
+
+/* ---- 无声降级：揭晓答案 + 自评 ---- */
+function revealAnswer() {
+  if (!vs || vs.locked) return;
+  vs.locked = true;
+
+  const mic = $('#vMic');
+  mic.classList.remove('listening');
+  mic.disabled = true;
+  mic.classList.add('good');
+  $('#vMicLabel').textContent = '答案';
+
+  $('#vM').textContent = vs.q.p;
+  $('#vQcard').classList.add('solved');
+
+  const h = $('#vHearing');
+  h.textContent = vs.q.rhyme;
+  h.className = 'vhearing ok';
+
+  speak(vs.q.rhyme);
+  sfx.tap();
+
+  $('#vActs').classList.add('on');
+  $('#vSkip').style.visibility = 'hidden';
+}
+
+function settleSelf(ok) {
+  if (!vs) return;
+  $('#vActs').classList.remove('on');
+
+  if (ok) {
+    vs.right++;
+    vs.combo++;
+    vs.maxCombo = Math.max(vs.maxCombo, vs.combo);
+    bumpProf(vs.q.a, vs.q.b, 1);
+    if (vs.combo >= 2) sfx.combo(vs.combo); else sfx.correct();
+    sparkAt($('#vMic'), 6);
+  } else {
+    vs.wrong++;
+    vs.combo = 0;
+    bumpProf(vs.q.a, vs.q.b, -1);
+    sfx.wrong();
+  }
+
+  $('#vScore').textContent = vs.right + ' 分';
+  $('#vCombo').textContent = '🔥 连击 ' + vs.combo;
+  $('#vCombo').style.display = vs.combo >= 2 ? '' : 'none';
+
+  vs.idx++;
+  setTimeout(() => { if (mode === 'voice') nextVoiceQ(); }, 520);
+}
+
+/* ---- 结算 ---- */
+function endVoice() {
+  stopListen();
+  const total = vs.queue.length;
+  const acc = Math.round(vs.right / total * 100);
+  const secs = Math.round((Date.now() - vs.t0) / 1000);
+  const score = vs.right * 10 + vs.maxCombo * 4;
+
+  const prev = save.voiceBest || 0;
+  const isBest = score > prev;
+  if (isBest) { save.voiceBest = score; persist(); }
+
+  renderResult({
+    emoji: acc >= 90 ? '🏆' : acc >= 70 ? '🎉' : '💪',
+    title: acc >= 90 ? '听得真准！' : acc >= 70 ? '答得不错！' : '再练一练',
+    sub: '语音快答 · ' + total + ' 题' + (isBest ? ' · 新纪录' : ''),
+    stars: acc >= 90 ? 3 : acc >= 70 ? 2 : 1,
+    cells: [
+      { v: vs.right + '/' + total, l: '答对' },
+      { v: secs + '秒', l: '用时' },
+      { v: 'x' + vs.maxCombo, l: '最高连击' }
+    ],
+    again: () => startVoice()
+  });
+  if (acc >= 70) { sfx.win(); confetti(16); } else { sfx.fail(); }
+}
+
+/* ---- 事件 ---- */
+$('#vMic').addEventListener('click', () => {
+  if (!vs || vs.locked) return;
+  ac();
+  if (vs.auto) return revealAnswer();
+  if (vs.listening) return;
+  startListen();
+});
+
+$('#vSkip').addEventListener('click', () => {
+  if (!vs || vs.locked) return;
+  stopListen();
+  voiceWrong('');
+});
+
+$('#vOK').addEventListener('click', () => { sfx.tap(); settleSelf(true); });
+$('#vNO').addEventListener('click', () => { sfx.tap(); settleSelf(false); });
+
+/* =========================================================
+   18. 启动
+   ========================================================= */
+renderHome();
+persist();
+</script>
+</body>
+</html>
