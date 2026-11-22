@@ -346,59 +346,6 @@ main{flex:1;position:relative;z-index:5;min-height:0}
 .big-btn.ghost{background:#fff;color:#4A4560;box-shadow:0 4px 0 #EADCC8}
 .big-btn.hidden{display:none}
 
-/* ---------- 语音快答 ---------- */
-#voice{padding-left:max(12px,var(--pad));padding-right:max(12px,var(--pad));overflow:hidden}
-.vzone{
-  flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;
-  justify-content:center;gap:clamp(14px,3vh,30px);padding:4px 0;
-}
-.mic{
-  position:relative;flex:none;
-  width:clamp(104px,29vw,138px);height:clamp(104px,29vw,138px);
-  border:none;border-radius:50%;cursor:pointer;color:#fff;
-  background:linear-gradient(160deg,#A78BFA,#7C3AED);
-  box-shadow:0 8px 0 #6D28D9, 0 20px 40px -14px rgba(124,58,237,.7);
-  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
-  transition:transform .14s, box-shadow .14s, background .3s;
-}
-.mic:active{transform:translateY(5px);box-shadow:0 3px 0 #6D28D9, 0 10px 22px -14px rgba(124,58,237,.7)}
-.mic svg{width:34%;height:34%}
-.mic .lbl{font-size:12px;font-weight:900;letter-spacing:1.2px;opacity:.95}
-.mic::before{
-  content:'';position:absolute;inset:0;border-radius:50%;pointer-events:none;
-  border:2.5px solid rgba(124,58,237,.45);
-  animation:micRing 2.2s ease-out infinite;
-}
-@keyframes micRing{0%{transform:scale(1);opacity:.75}100%{transform:scale(1.42);opacity:0}}
-.mic.listening{background:linear-gradient(160deg,#FB7185,#E11D48);
-  box-shadow:0 8px 0 #BE123C, 0 20px 44px -12px rgba(225,29,72,.78)}
-.mic.listening::before{border-color:rgba(225,29,72,.6);animation-duration:.85s}
-.mic.good{background:linear-gradient(160deg,#4ADE80,#16A34A);
-  box-shadow:0 8px 0 #15803D, 0 20px 40px -14px rgba(22,163,74,.72)}
-.mic.good::before{display:none}
-.mic.bad{background:linear-gradient(160deg,#FCA5A5,#EF4444);
-  box-shadow:0 8px 0 #DC2626, 0 20px 40px -14px rgba(239,68,68,.72)}
-.mic.bad::before{display:none}
-.mic:disabled{cursor:default}
-
-.vhearing{
-  flex:none;min-height:26px;max-width:100%;
-  font-size:clamp(15px,4.3vw,19px);font-weight:900;letter-spacing:1.4px;
-  color:#7C3AED;text-align:center;transition:color .2s;
-  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
-}
-.vhearing.ok{color:var(--ok)}
-.vhearing.err{color:var(--bad)}
-
-.vacts{display:none;gap:10px;width:min(360px,100%)}
-.vacts.on{display:flex}
-.vacts .sbtn{flex:1;height:48px}
-.vacts .sbtn.yes{color:#fff;background:var(--ok);box-shadow:0 3px 0 #178A4E}
-.vacts .sbtn.no{color:var(--bad);background:#fff;box-shadow:0 3px 0 #F5C9C9}
-
-.vfoot{flex:none;padding-bottom:calc(var(--bt) + 4px)}
-.vfoot .sbtn{width:100%;max-width:360px;margin:0 auto;display:block;height:44px;opacity:.8}
-
 /* ---------- FX 层 ---------- */
 #fx{position:fixed;inset:0;pointer-events:none;z-index:90;overflow:hidden}
 .spark{
@@ -493,14 +440,6 @@ main{flex:1;position:relative;z-index:5;min-height:0}
           </span>
           <span class="tail" id="tailTable">0%</span>
         </button>
-        <button class="mode" style="--mc:#EC4899;--msoft:#FFF0F7" data-go="voice">
-          <span class="ico">🎤</span>
-          <span class="body">
-            <span class="t">语音快答</span>
-            <span class="d" id="voiceDesc">说出答案，我来听</span>
-          </span>
-          <span class="tail" id="tailVoice">10 题</span>
-        </button>
       </div>
     </section>
 
@@ -553,45 +492,6 @@ main{flex:1;position:relative;z-index:5;min-height:0}
         <span><b style="background:#FFF0DC"></b>练过 1 次</span>
         <span><b style="background:#25B36B"></b>练熟 2 次以上</span>
       </div>
-    </section>
-
-    <!-- 语音快答 -->
-    <section class="screen" id="voice">
-      <div class="pbar-wrap"><div class="pbar" id="vbar"></div></div>
-      <div class="play-head">
-        <span class="chip" id="vChip">第 1 / 10 题</span>
-        <span class="chip combo" id="vCombo" style="display:none">🔥 连击 0</span>
-        <span class="chip score" id="vScore">0 分</span>
-      </div>
-
-      <div class="vzone">
-        <div class="qcard" id="vQcard">
-          <span class="num" id="vA" style="--c:#8B5CF6">7</span>
-          <span class="op">×</span>
-          <span class="num" id="vB" style="--c:#EC4899">8</span>
-          <span class="op">=</span>
-          <span class="qm" id="vM">?</span>
-        </div>
-
-        <button class="mic" id="vMic" aria-label="点一下开始说答案">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <rect x="9" y="2.2" width="6" height="11.4" rx="3" fill="currentColor" stroke="none"/>
-            <path d="M5.6 11a6.4 6.4 0 0 0 12.8 0"/>
-            <path d="M12 17.4V21"/>
-          </svg>
-          <span class="lbl" id="vMicLabel">点一下</span>
-        </button>
-
-        <div class="vhearing" id="vHearing"></div>
-
-        <div class="vacts" id="vActs">
-          <button class="sbtn yes" id="vOK">我答对了</button>
-          <button class="sbtn no" id="vNO">我答错了</button>
-        </div>
-      </div>
-
-      <div class="hintbar"><div class="in" id="vHint"></div></div>
-      <div class="vfoot"><button class="sbtn" id="vSkip">跳过这题</button></div>
     </section>
 
     <!-- 结算 -->
@@ -673,7 +573,7 @@ function hexOf(n) { return getComputedStyle(document.documentElement).getPropert
    2. 存档
    ========================================================= */
 const KEY = 'mult99.v1';
-const DEFAULT_SAVE = { prof: {}, stars: {}, best: 0, voiceBest: 0, sound: true, voice: true };
+const DEFAULT_SAVE = { prof: {}, stars: {}, best: 0, sound: true, voice: true };
 
 let save = (() => {
   try {
@@ -793,9 +693,8 @@ function go(name, opts) {
   $('#tbTitle').textContent =
     name === 'home' ? '九九乘法大冒险' :
     name === 'levels' ? '闯关模式' :
-    name === 'voice' ? '语音快答' :
     name === 'play' || name === 'result'
-      ? (mode === 'level' ? '第 ' + st.n + ' 关' : mode === 'voice' ? '语音快答' : '60 秒挑战')
+      ? (mode === 'level' ? '第 ' + st.n + ' 关' : '60 秒挑战')
       : name === 'table' ? '口诀地图' : '九九乘法大冒险';
 
   if (name === 'levels') renderLevels();
@@ -805,9 +704,8 @@ function go(name, opts) {
 
 $('#btnBack').addEventListener('click', () => {
   sfx.tap();
-  if (mode && (curScreen === 'play' || curScreen === 'result' || curScreen === 'voice')) {
+  if (mode && (curScreen === 'play' || curScreen === 'result')) {
     stopChallengeTimer();
-    stopListen();
     go(mode === 'level' ? 'levels' : 'home');
     return;
   }
@@ -820,7 +718,6 @@ $$('.mode').forEach(btn => {
     ac(); sfx.tap();
     const t = btn.dataset.go;
     if (t === 'challenge') startChallenge();
-    else if (t === 'voice') startVoice();
     else go(t);
   });
 });
@@ -851,10 +748,6 @@ function renderHome() {
   $('#tailLevels').textContent = starSum + ' / 27 星';
   $('#tailBest').textContent = '最高 ' + save.best;
   $('#tailTable').textContent = Math.round(m / 45 * 100) + '%';
-
-  const vOK = micReady();
-  $('#tailVoice').textContent = vOK ? (save.voiceBest ? '最高 ' + save.voiceBest : '10 题') : '自评';
-  $('#voiceDesc').textContent = vOK ? '说出答案，我来听' : '没有麦克风，看图自评';
 }
 
 // 背景漂浮数字
@@ -1467,409 +1360,6 @@ $('#play').addEventListener('click', e => {
     else lastDotTap = now;
   }
 });
-
-/* =========================================================
-   17. 语音快答
-   ========================================================= */
-const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-const VOICE_TOTAL = 10;
-
-let vs = null;
-let recog = null;
-let voiceTimer = null;
-
-// 麦克风要安全上下文（https / localhost）才给用
-function micReady() {
-  return !!SR && window.isSecureContext === true;
-}
-
-/* ---- 中文数字 → 数值 ----
-   "五十六"→56  "七八五十六"→[7,8,56]  "八十一"→81  "56"→56 */
-const CN_NUM = {
-  '零': 0, '〇': 0, '一': 1, '幺': 1, '二': 2, '两': 2, '三': 3,
-  '四': 4, '五': 5, '六': 6, '七': 7, '八': 8, '九': 9
-};
-
-function extractNums(str) {
-  const out = [];
-  const s = String(str);
-  let i = 0;
-  while (i < s.length) {
-    const c = s[i];
-    // 阿拉伯数字整段
-    if (c >= '0' && c <= '9') {
-      let j = i;
-      while (j < s.length && s[j] >= '0' && s[j] <= '9') j++;
-      out.push(parseInt(s.slice(i, j), 10));
-      i = j;
-      continue;
-    }
-    // 开头的「十」
-    if (c === '十') {
-      let val = 10, j = i + 1;
-      const d = CN_NUM[s[j]];
-      if (d !== undefined && d > 0) { val += d; j++; }
-      out.push(val);
-      i = j;
-      continue;
-    }
-    const d = CN_NUM[c];
-    if (d !== undefined && d !== 0) {
-      const j = i + 1;
-      if (s[j] === '十') {           // 「五十六」「八十」
-        let val = d * 10, k = j + 1;
-        const d2 = CN_NUM[s[k]];
-        if (d2 !== undefined && d2 > 0) { val += d2; k++; }
-        out.push(val);
-        i = k;
-        continue;
-      }
-      out.push(d);                   // 单个数字
-      i++;
-      continue;
-    }
-    i++;
-  }
-  return out;
-}
-
-// 判定孩子说的对不对：说完整口诀算对，或报出了正确的积
-function judgeSpeech(text, q) {
-  const s = String(text || '').replace(/[\s，。、,．.!！?？~～·]/g, '');
-  if (!s) return false;
-  if (s.indexOf(q.rhyme) >= 0) return true;
-  return extractNums(s).indexOf(q.p) >= 0;
-}
-
-/* ---- 一局语音快答 ---- */
-function startVoice() {
-  mode = 'voice';
-  const pool = [];
-  for (let a = 1; a <= 9; a++) for (let b = 1; b <= 9; b++) pool.push([a, b]);
-  shuffle(pool);
-  vs = {
-    queue: pool.slice(0, VOICE_TOTAL).map(p => newQ(p[0], p[1])),
-    idx: 0, q: null, combo: 0, maxCombo: 0,
-    right: 0, wrong: 0, locked: false, listening: false,
-    t0: Date.now(), auto: !micReady()
-  };
-  go('voice');
-  renderHome();
-  nextVoiceQ();
-}
-
-function nextVoiceQ() {
-  if (!vs) return;
-  stopListen();
-  if (vs.idx >= vs.queue.length) return endVoice();
-  vs.q = vs.queue[vs.idx];
-  vs.locked = false;
-  vs.listening = false;
-  renderVoiceQ();
-}
-
-function renderVoiceQ() {
-  const q = vs.q;
-  $('#vbar').style.width = (vs.idx / vs.queue.length * 100) + '%';
-  $('#vChip').textContent = '第 ' + (vs.idx + 1) + ' / ' + vs.queue.length + ' 题';
-  $('#vCombo').textContent = '🔥 连击 ' + vs.combo;
-  $('#vCombo').style.display = vs.combo >= 2 ? '' : 'none';
-  $('#vScore').textContent = vs.right + ' 分';
-
-  $('#vA').textContent = q.a;
-  $('#vA').style.setProperty('--c', colorOf(q.a));
-  $('#vB').textContent = q.b;
-  $('#vB').style.setProperty('--c', colorOf(q.b));
-  $('#vM').textContent = '?';
-  $('#vQcard').classList.remove('solved');
-
-  const mic = $('#vMic');
-  mic.className = 'mic';
-  mic.disabled = false;
-  $('#vMicLabel').textContent = vs.auto ? '看答案' : '点一下';
-
-  const h = $('#vHearing');
-  h.textContent = vs.auto ? '先大声说出答案' : '';
-  h.className = 'vhearing';
-
-  $('#vActs').classList.remove('on');
-  $('#vHint').classList.remove('on');
-  $('#vSkip').style.visibility = 'visible';
-}
-
-function resetMic() {
-  const mic = $('#vMic');
-  mic.classList.remove('listening');
-  if (vs && !vs.locked) $('#vMicLabel').textContent = vs.auto ? '看答案' : '点一下';
-}
-
-function voiceHint(t) {
-  const el = $('#vHint');
-  el.textContent = t;
-  el.classList.add('on');
-  clearTimeout(voiceHint._t);
-  voiceHint._t = setTimeout(() => el.classList.remove('on'), 2400);
-}
-
-/* ---- 开始听 ---- */
-function startListen() {
-  if (!vs || vs.locked || vs.listening) return;
-  if (!SR) return revealAnswer();
-
-  try {
-    recog = new SR();
-  } catch (e) { return revealAnswer(); }
-
-  recog.lang = 'zh-CN';
-  recog.continuous = false;
-  recog.interimResults = true;
-  recog.maxAlternatives = 5;
-
-  vs.listening = true;
-  const mic = $('#vMic');
-  mic.classList.add('listening');
-  $('#vMicLabel').textContent = '在听…';
-  $('#vHearing').textContent = '';
-  $('#vHearing').className = 'vhearing';
-
-  let settled = false;
-
-  recog.onresult = (e) => {
-    if (settled) return;
-    let finalText = '';
-    for (let i = e.resultIndex; i < e.results.length; i++) {
-      const res = e.results[i];
-      // 逐个候选试，命中即刻判对
-      for (let j = 0; j < res.length; j++) {
-        const t = ((res[j] && res[j].transcript) || '').trim();
-        if (!t) continue;
-        $('#vHearing').textContent = '「' + t + '」';
-        if (judgeSpeech(t, vs.q)) {
-          settled = true;
-          stopListen();
-          return voiceCorrect();
-        }
-      }
-      if (res.isFinal) finalText = ((res[0] && res[0].transcript) || '').trim();
-    }
-    if (finalText) {
-      settled = true;
-      stopListen();
-      voiceWrong(finalText);
-    }
-  };
-
-  recog.onerror = (ev) => {
-    if (settled) return;
-    settled = true;
-    stopListen();
-    resetMic();
-    if (ev.error === 'not-allowed' || ev.error === 'service-not-allowed') {
-      voiceHint('麦克风没权限，去浏览器设置里允许一下');
-    } else if (ev.error === 'no-speech') {
-      voiceHint('没听到声音，再点一下');
-    } else {
-      voiceHint('没听清，再点一下试试');
-    }
-  };
-
-  recog.onend = () => {
-    if (settled) return;
-    settled = true;
-    stopListen();
-    resetMic();
-    if (!vs.locked) voiceHint('没听清，再点一下试试');
-  };
-
-  try {
-    recog.start();
-  } catch (e) {
-    settled = true;
-    stopListen();
-    resetMic();
-    voiceHint('麦克风打不开，试试换个浏览器');
-    return;
-  }
-
-  clearTimeout(voiceTimer);
-  voiceTimer = setTimeout(() => {
-    if (vs.listening && !settled) {
-      settled = true;
-      stopListen();
-      resetMic();
-      if (!vs.locked) voiceHint('没听到声音，再点一下');
-    }
-  }, 9000);
-}
-
-function stopListen() {
-  clearTimeout(voiceTimer);
-  if (vs) vs.listening = false;
-  if (recog) {
-    const r = recog;
-    recog = null;
-    try { r.abort(); } catch (e) {}
-  }
-}
-
-/* ---- 判对 ---- */
-function voiceCorrect() {
-  if (!vs || vs.locked) return;
-  vs.locked = true;
-  vs.right++;
-  vs.combo++;
-  vs.maxCombo = Math.max(vs.maxCombo, vs.combo);
-  bumpProf(vs.q.a, vs.q.b, 1);
-
-  const mic = $('#vMic');
-  mic.classList.remove('listening');
-  mic.classList.add('good');
-  mic.disabled = true;
-  $('#vMicLabel').textContent = '答对啦';
-
-  const h = $('#vHearing');
-  h.textContent = vs.q.rhyme;
-  h.className = 'vhearing ok';
-
-  $('#vM').textContent = vs.q.p;
-  $('#vQcard').classList.add('solved');
-  $('#vScore').textContent = vs.right + ' 分';
-  $('#vCombo').textContent = '🔥 连击 ' + vs.combo;
-  $('#vCombo').style.display = vs.combo >= 2 ? '' : 'none';
-
-  if (vs.combo >= 2) sfx.combo(vs.combo); else sfx.correct();
-  sparkAt(mic, vs.combo >= 3 ? 9 : 6);
-
-  vs.idx++;
-  setTimeout(() => { if (mode === 'voice') nextVoiceQ(); }, 1020);
-}
-
-/* ---- 判错 ---- */
-function voiceWrong(heard) {
-  if (!vs || vs.locked) return;
-  vs.locked = true;
-  vs.wrong++;
-  vs.combo = 0;
-  bumpProf(vs.q.a, vs.q.b, -1);
-
-  const mic = $('#vMic');
-  mic.classList.remove('listening');
-  mic.classList.add('bad');
-  mic.disabled = true;
-  $('#vMicLabel').textContent = '再想想';
-
-  const h = $('#vHearing');
-  h.textContent = heard ? '听到「' + heard + '」，应该是 ' + vs.q.p : '答案是 ' + vs.q.p;
-  h.className = 'vhearing err';
-
-  $('#vM').textContent = vs.q.p;
-  $('#vQcard').classList.add('solved');
-  $('#vCombo').style.display = 'none';
-  $('#vScore').textContent = vs.right + ' 分';
-
-  voiceHint(vs.q.rhyme);
-  speak(vs.q.rhyme);
-  sfx.wrong();
-
-  vs.idx++;
-  setTimeout(() => { if (mode === 'voice') nextVoiceQ(); }, 2200);
-}
-
-/* ---- 无声降级：揭晓答案 + 自评 ---- */
-function revealAnswer() {
-  if (!vs || vs.locked) return;
-  vs.locked = true;
-
-  const mic = $('#vMic');
-  mic.classList.remove('listening');
-  mic.disabled = true;
-  mic.classList.add('good');
-  $('#vMicLabel').textContent = '答案';
-
-  $('#vM').textContent = vs.q.p;
-  $('#vQcard').classList.add('solved');
-
-  const h = $('#vHearing');
-  h.textContent = vs.q.rhyme;
-  h.className = 'vhearing ok';
-
-  speak(vs.q.rhyme);
-  sfx.tap();
-
-  $('#vActs').classList.add('on');
-  $('#vSkip').style.visibility = 'hidden';
-}
-
-function settleSelf(ok) {
-  if (!vs) return;
-  $('#vActs').classList.remove('on');
-
-  if (ok) {
-    vs.right++;
-    vs.combo++;
-    vs.maxCombo = Math.max(vs.maxCombo, vs.combo);
-    bumpProf(vs.q.a, vs.q.b, 1);
-    if (vs.combo >= 2) sfx.combo(vs.combo); else sfx.correct();
-    sparkAt($('#vMic'), 6);
-  } else {
-    vs.wrong++;
-    vs.combo = 0;
-    bumpProf(vs.q.a, vs.q.b, -1);
-    sfx.wrong();
-  }
-
-  $('#vScore').textContent = vs.right + ' 分';
-  $('#vCombo').textContent = '🔥 连击 ' + vs.combo;
-  $('#vCombo').style.display = vs.combo >= 2 ? '' : 'none';
-
-  vs.idx++;
-  setTimeout(() => { if (mode === 'voice') nextVoiceQ(); }, 520);
-}
-
-/* ---- 结算 ---- */
-function endVoice() {
-  stopListen();
-  const total = vs.queue.length;
-  const acc = Math.round(vs.right / total * 100);
-  const secs = Math.round((Date.now() - vs.t0) / 1000);
-  const score = vs.right * 10 + vs.maxCombo * 4;
-
-  const prev = save.voiceBest || 0;
-  const isBest = score > prev;
-  if (isBest) { save.voiceBest = score; persist(); }
-
-  renderResult({
-    emoji: acc >= 90 ? '🏆' : acc >= 70 ? '🎉' : '💪',
-    title: acc >= 90 ? '听得真准！' : acc >= 70 ? '答得不错！' : '再练一练',
-    sub: '语音快答 · ' + total + ' 题' + (isBest ? ' · 新纪录' : ''),
-    stars: acc >= 90 ? 3 : acc >= 70 ? 2 : 1,
-    cells: [
-      { v: vs.right + '/' + total, l: '答对' },
-      { v: secs + '秒', l: '用时' },
-      { v: 'x' + vs.maxCombo, l: '最高连击' }
-    ],
-    again: () => startVoice()
-  });
-  if (acc >= 70) { sfx.win(); confetti(16); } else { sfx.fail(); }
-}
-
-/* ---- 事件 ---- */
-$('#vMic').addEventListener('click', () => {
-  if (!vs || vs.locked) return;
-  ac();
-  if (vs.auto) return revealAnswer();
-  if (vs.listening) return;
-  startListen();
-});
-
-$('#vSkip').addEventListener('click', () => {
-  if (!vs || vs.locked) return;
-  stopListen();
-  voiceWrong('');
-});
-
-$('#vOK').addEventListener('click', () => { sfx.tap(); settleSelf(true); });
-$('#vNO').addEventListener('click', () => { sfx.tap(); settleSelf(false); });
 
 /* =========================================================
    18. 启动
